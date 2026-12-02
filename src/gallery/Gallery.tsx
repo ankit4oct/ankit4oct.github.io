@@ -203,13 +203,6 @@ export function Gallery() {
   }, []);
 
   useEffect(() => {
-    if (!entered || page !== "about" || failed) return;
-    if (sessionStorage.getItem("ankit-gallery-note") === "1") return;
-    const timer = window.setTimeout(() => setNote(true), 650);
-    return () => window.clearTimeout(timer);
-  }, [entered, page, failed]);
-
-  useEffect(() => {
     document.body.classList.toggle("fine", window.matchMedia("(pointer: fine)").matches && !failed);
     document.body.classList.toggle("fallback", failed);
     const move = (event: PointerEvent) => {
@@ -240,7 +233,6 @@ export function Gallery() {
 
   function dismissNote() {
     setNote(false);
-    sessionStorage.setItem("ankit-gallery-note", "1");
   }
 
   const title = PAGES.find((item) => item.id === page)?.title ?? "About";
@@ -340,7 +332,24 @@ function Intro({ onEnter, leaving }: { onEnter: () => void; leaving: boolean }) 
   const [ankit, setAnkit] = useState({ x: 24, y: 36 });
   const [you, setYou] = useState({ x: 0, y: 0, on: false });
   const [clicking, setClicking] = useState(false);
+  const [left, setLeft] = useState(5);
   const timers = useRef<number[]>([]);
+  const enterRef = useRef(onEnter);
+  enterRef.current = onEnter;
+
+  useEffect(() => {
+    let remaining = 5;
+    const id = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        window.clearInterval(id);
+        enterRef.current();
+        return;
+      }
+      setLeft(remaining);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -431,12 +440,13 @@ function Intro({ onEnter, leaving }: { onEnter: () => void; leaving: boolean }) 
       <button
         className="skip"
         type="button"
+        aria-label={`About opens in ${left} seconds`}
         onClick={(event) => {
           event.stopPropagation();
           onEnter();
         }}
       >
-        Skip
+        {left}
       </button>
     </div>
   );
