@@ -489,21 +489,23 @@ body.fine .gallery textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.skip {
+.gallery .skip {
   position: absolute;
   right: 16px;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  height: 32px;
-  padding: 0 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border-radius: 8px;
   background: var(--card);
   border: 1px solid var(--line);
-  font-weight: 500;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
-.skip:hover {
+.gallery .skip:hover {
   background: var(--hover);
 }
 
