@@ -131,8 +131,7 @@ function prepare(w: number, h: number) {
   return { canvas, g };
 }
 
-export function makeWorkCanvas(work: WorkDef, index: number, portrait: HTMLImageElement | null) {
-  if (work.kind === "portrait") return makePortrait(portrait);
+export function makeWorkCanvas(work: WorkDef, index: number) {
   const { canvas, g } = prepare(CARD_W, CARD_H);
   g.strokeStyle = LINE;
   g.lineWidth = 2;
@@ -223,21 +222,6 @@ function paintLife(g: CanvasRenderingContext2D) {
     track(g, "0px");
     wrap(g, item.body, x, 680, col - 70, 44);
   });
-}
-
-function makePortrait(portrait: HTMLImageElement | null) {
-  const w = portrait?.naturalWidth || 1367;
-  const h = portrait?.naturalHeight || 1150;
-  const { canvas, g } = prepare(w, h);
-  g.fillStyle = CREAM;
-  g.fillRect(0, 0, w, h);
-  if (portrait) g.drawImage(portrait, 0, 0, w, h);
-  else {
-    g.fillStyle = INK;
-    g.font = `600 120px ${HEAD}`;
-    g.fillText("Ankit Sharma", 80, h / 2);
-  }
-  return canvas;
 }
 
 export function makeAboutCanvas(index: number, portrait: HTMLImageElement | null) {

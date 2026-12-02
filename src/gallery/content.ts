@@ -9,7 +9,7 @@ export type OpenDest = {
 export type WorkDef = {
   name: string;
   dest: OpenDest;
-  kind: "portrait" | "card" | "steps" | "life";
+  kind: "card" | "steps" | "life";
   kicker?: string;
   title?: string;
   body?: string;
@@ -63,11 +63,6 @@ export const WORKS: WorkDef[] = [
     title: "AI-assisted review",
     body: "Models triage findings, draft notices, and explain risk in plain language. A person still makes the call.",
     chips: ["Triage", "Drafting", "QA"],
-  },
-  {
-    name: "Ankit Sharma",
-    dest: { page: "about", focus: 0 },
-    kind: "portrait",
   },
   {
     name: "Web development",
