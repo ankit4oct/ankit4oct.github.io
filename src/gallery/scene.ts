@@ -175,26 +175,21 @@ export function createGallery(
       return;
     }
 
-    const end = Math.floor((works.length - 1) / 2);
+    const half = Math.ceil(works.length / 2);
     let z = -3.2;
-    for (let i = 0; i < end; i++) {
+    for (let i = 0; i < half; i++) {
       const frame = works[i];
       z -= frame.w / 2;
       place(frame, { x: -HALL_HALF, y: 1.55, z, rot: Math.PI / 2 });
       z -= frame.w / 2 + GAP;
     }
-    const leftEnd = z;
     z = -3.2;
-    for (let i = works.length - 1; i > end; i--) {
+    for (let i = works.length - 1; i >= half; i--) {
       const frame = works[i];
       z -= frame.w / 2;
       place(frame, { x: HALL_HALF, y: 1.55, z, rot: -Math.PI / 2 });
       z -= frame.w / 2 + GAP;
     }
-    const rightEnd = z;
-    const far = Math.min(leftEnd, rightEnd) - 2.4;
-    const portrait = works[end];
-    place(portrait, { x: 0, y: 1.68, z: far, rot: 0 });
 
     const pitch = 3.55;
     about.forEach((frame, i) => {
@@ -249,7 +244,7 @@ export function createGallery(
     }
     if (page === "works" && works.length) {
       if (!row && focus < 0) {
-        const far = works[Math.floor((works.length - 1) / 2)].anchor.z;
+        const far = works.reduce((min, frame) => Math.min(min, frame.anchor.z), 0);
         return { pos: [0, EYE, 4.2] as const, look: [0, 1.7, far] as const };
       }
       const frame = works[Math.max(0, Math.min(works.length - 1, focus))] ?? works[0];
@@ -545,7 +540,7 @@ export function createGallery(
       ]);
       if (!alive) return;
       WORKS.forEach((work, index) => {
-        addFrame(makeWorkCanvas(work, index, portrait), "work", index, work.name, work.kind === "portrait" ? 3.15 : WORK_H);
+        addFrame(makeWorkCanvas(work, index), "work", index, work.name, WORK_H);
       });
       ABOUT_NAMES.forEach((name, index) => {
         const source = makeAboutCanvas(index, portrait);
