@@ -1,5 +1,5 @@
-import { Gallery } from "./gallery/Gallery";
+import { Landing } from "./landing/Landing";
 
 export function Scene() {
-  return <Gallery />;
+  return <Landing />;
 }

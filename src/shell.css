@@ -2,25 +2,18 @@ html,
 body,
 #root {
   margin: 0;
-  height: 100%;
-  background: #f5f5f5;
-}
-
-body.fallback,
-body.fallback #root {
-  height: auto;
   min-height: 100%;
+  background: #f3f0ea;
+  color: #1a1714;
 }
 
-.shader-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 100vh;
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+  background: #100f0d;
+  color: #f4f0e8;
 }
 
-.shader-frame > .landing-page-frame {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
+body {
+  overflow-x: clip;
 }
