@@ -17,11 +17,13 @@ export type WorkDef = {
 };
 
 export const PAGES: { id: Page; title: string }[] = [
-  { id: "works", title: "Works" },
   { id: "about", title: "About" },
+  { id: "works", title: "Works" },
   { id: "practice", title: "Practice" },
   { id: "contact", title: "Contact" },
 ];
+
+export const ROLE = "Technology Expert - AI FOSS Professional";
 
 export const EMAIL = "ankit_998877@yahoo.com";
 
@@ -124,7 +126,7 @@ export const ROLES = [
   {
     when: "2021 — Now",
     company: "Amdocs",
-    title: "Sr. Technology Specialist",
+    title: ROLE,
     body: "Leading OSS compliance at scale, plus Python automation and AI-assisted review workflows.",
     mark: "A",
     current: true,

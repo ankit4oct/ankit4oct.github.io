@@ -208,7 +208,7 @@ export function createGallery(
     const vf = Math.tan((camera.fov * Math.PI) / 360);
     const aspect = camera.aspect || 1;
     const distV = ((h / 2) * vMargin) / vf;
-    const hMargin = aspect < 0.9 ? 1.12 : 1.2;
+    const hMargin = aspect < 0.9 ? 1.34 : 1.2;
     const distH = ((w / 2) * hMargin) / (vf * aspect);
     return Math.min(maxd, Math.max(distV, distH));
   }
@@ -220,7 +220,7 @@ export function createGallery(
     const works = frames.filter((f) => f.group === "work");
     const about = frames.filter((f) => f.group === "about");
     if (!entered) {
-      const base = pose("works", row ? 0 : -1, true);
+      const base = pose(page, focus, true);
       const dx = base.look[0] - base.pos[0];
       const dz = base.look[2] - base.pos[2];
       const n = Math.hypot(dx, dz) || 1;
@@ -549,14 +549,16 @@ export function createGallery(
         addFrame(source, "about", index, name, worldH);
       });
       resize();
-      const shot = pose("works", isRowLayout() ? 0 : -1, false);
+      const startPage = view.current.page;
+      const startFocus = view.current.focus;
+      const shot = pose(startPage, startFocus, false);
       const a = angles(shot.pos, shot.look);
       current.x = shot.pos[0];
       current.y = shot.pos[1];
       current.z = shot.pos[2];
       current.yaw = a.yaw;
       current.pitch = a.pitch;
-      prevKey = `works|${isRowLayout() ? 0 : -1}|false|${isRowLayout() ? 1 : 0}`;
+      prevKey = `${startPage}|${startFocus}|false|${isRowLayout() ? 1 : 0}`;
       raf = requestAnimationFrame(tick);
     } catch (error) {
       fail(error);

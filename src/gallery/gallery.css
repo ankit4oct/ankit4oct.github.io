@@ -419,6 +419,8 @@ body.fine .gallery textarea {
 }
 
 .itext em {
+  display: block;
+  max-width: 100%;
   font-family: var(--display);
   font-style: normal;
   font-weight: 500;
@@ -598,9 +600,14 @@ body.fine .gallery textarea {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 12px;
   margin-top: 14px;
   font-weight: 500;
   font-size: 13px;
+}
+
+.sign > div {
+  min-width: 0;
 }
 
 .sign span {
