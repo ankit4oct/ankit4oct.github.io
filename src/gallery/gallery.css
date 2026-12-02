@@ -7,7 +7,17 @@
   --mute: #8a8a8a;
   --line: #e2e2e2;
   --hover: #efefef;
+  --press: #e6e6e6;
   --sel: #0d99ff;
+  --sel-soft: #e7f4ff;
+  --solid: #0b0b0b;
+  --on-solid: #ffffff;
+  --paper: #ffffff;
+  --soft: #4a4a4a;
+  --env: #e4e4e4;
+  --env-2: #f3f3f3;
+  --env-3: #ececec;
+  --danger: #c4320a;
   --alim: #a259ff;
   --you: #ff7a1a;
   --display: "Inter Tight", Inter, "Helvetica Neue", Arial, sans-serif;
@@ -21,6 +31,25 @@
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="dark"] .gallery {
+  --canvas: #141414;
+  --card: #1c1c1c;
+  --ink: #f2f2f2;
+  --mute: #a3a3a3;
+  --line: #343434;
+  --hover: #2a2a2a;
+  --press: #333333;
+  --sel-soft: #17344d;
+  --solid: #f2f2f2;
+  --on-solid: #141414;
+  --paper: #262626;
+  --soft: #c8c8c8;
+  --env: #2a2a2a;
+  --env-2: #303030;
+  --env-3: #242424;
+  --danger: #ff8d6b;
 }
 
 .gallery.failed {
@@ -296,6 +325,12 @@
   font-weight: 600;
 }
 
+.gallery .theme {
+  width: auto;
+  padding: 0 10px;
+  color: var(--ink);
+}
+
 .cur {
   position: fixed;
   left: 0;
@@ -540,12 +575,12 @@ body.fine .gallery textarea {
 
 .env-back {
   z-index: 0;
-  background: #e4e4e4;
+  background: var(--env);
 }
 
 .env-front {
   z-index: 2;
-  background: linear-gradient(#f3f3f3, #ececec);
+  background: linear-gradient(var(--env-2), var(--env-3));
   clip-path: polygon(0 0, 50% 44%, 100% 0, 100% 100%, 0 100%);
   display: flex;
   justify-content: center;
@@ -634,8 +669,8 @@ body.fine .gallery textarea {
   height: 30px;
   padding: 0 14px;
   border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--solid);
+  color: var(--on-solid);
   font-weight: 500;
   font-size: 12.5px;
 }
@@ -746,11 +781,11 @@ body.fine .gallery textarea {
 }
 
 .it:hover {
-  background: #f7f7f7;
+  background: var(--hover);
 }
 
 .it[aria-current="true"] {
-  background: #efefef;
+  background: var(--press);
 }
 
 .it .n {
@@ -814,7 +849,7 @@ body.fine .gallery textarea {
 .intro-copy {
   margin: 12px 0 0;
   max-width: 66ch;
-  color: #4a4a4a;
+  color: var(--soft);
   font-size: 15px;
 }
 
@@ -907,7 +942,7 @@ body.fine .gallery textarea {
 .day,
 .need {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
   border-radius: 7px;
   font-weight: 500;
 }
@@ -945,7 +980,7 @@ body.fine .gallery textarea {
   padding: 0 14px;
   border-radius: 9px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
   font-weight: 500;
   font-size: 13px;
   text-decoration: none;
@@ -955,9 +990,9 @@ body.fine .gallery textarea {
 .btn.dark,
 .note-ok,
 .send {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--solid);
+  color: var(--on-solid);
+  border-color: var(--solid);
 }
 
 .btn:hover,
@@ -983,7 +1018,7 @@ body.fine .gallery textarea {
 
 .faq p {
   margin: 8px 0 0;
-  color: #4a4a4a;
+  color: var(--soft);
   max-width: 68ch;
 }
 
@@ -1033,7 +1068,7 @@ body.fine .gallery textarea {
   bottom: 3px;
   width: 0;
   border-radius: 7px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--line);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1075,7 +1110,7 @@ body.fine .gallery textarea {
   padding: 0 12px;
   color: var(--ink);
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
 }
 
 .day small {
@@ -1095,7 +1130,7 @@ body.fine .gallery textarea {
 .gallery .day[aria-pressed="true"],
 .gallery .time[aria-pressed="true"],
 .gallery .need[aria-pressed="true"] {
-  background: #e7f4ff;
+  background: var(--sel-soft);
   border-color: var(--sel);
   color: var(--ink);
 }
@@ -1134,7 +1169,7 @@ body.fine .gallery textarea {
 }
 
 .err {
-  color: #c4320a;
+  color: var(--danger);
 }
 
 .fields {
@@ -1148,7 +1183,7 @@ body.fine .gallery textarea {
   width: 100%;
   box-sizing: border-box;
   margin-top: 5px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 14px;

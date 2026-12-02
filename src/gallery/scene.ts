@@ -53,7 +53,11 @@ export function createGallery(
     return { dispose() {} };
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0xf5f5f5);
+  renderer.setClearColor(document.documentElement.dataset.theme === "dark" ? 0x141414 : 0xf5f5f5);
+  const themeObserver = new MutationObserver(() => {
+    renderer.setClearColor(document.documentElement.dataset.theme === "dark" ? 0x141414 : 0xf5f5f5);
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(52, 1, 0.3, 220);
@@ -574,6 +578,7 @@ export function createGallery(
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", onResize);
+      themeObserver.disconnect();
       for (const frame of frames) {
         frame.texture.dispose();
         frame.mesh.geometry.dispose();

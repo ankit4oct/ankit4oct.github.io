@@ -43,6 +43,9 @@ export function Gallery() {
   const [row, setRow] = useState(isRowLayout);
   const [live, setLive] = useState("");
   const [cursorOn, setCursorOn] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">(() => (
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light"
+  ));
 
   const view = useRef<GalleryView>({ page, focus, entered });
   view.current = { page, focus, entered };
@@ -235,6 +238,18 @@ export function Gallery() {
     setNote(false);
   }
 
+  function chooseTheme(next: "light" | "dark") {
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#141414" : "#F5F5F5");
+    try {
+      localStorage.setItem("ankit-theme", next);
+    } catch {
+      /* storage can be blocked */
+    }
+    setTheme(next);
+  }
+
   const title = PAGES.find((item) => item.id === page)?.title ?? "About";
   const study = CASES.find((item) => item.id === caseId) ?? CASES[0];
 
@@ -310,6 +325,15 @@ export function Gallery() {
           ))}
           <span className="sep" aria-hidden="true" />
           <button className="help" type="button" aria-label="How this works" onClick={() => setNote((value) => !value)}>?</button>
+          <button
+            className="help theme"
+            type="button"
+            aria-pressed={theme === "dark"}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={() => chooseTheme(theme === "dark" ? "light" : "dark")}
+          >
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
         </div>
       </nav>
 
