@@ -21,6 +21,9 @@ cpSync(builtHtml, path.join(root, "index.html"));
 cpSync(builtHtml, path.join(root, "404.html"));
 cpSync(path.join(dist, "assets"), path.join(root, "assets"), { recursive: true });
 cpSync(path.join(dist, "landing-pages"), path.join(root, "landing-pages"), { recursive: true });
+if (existsSync(path.join(dist, "portrait.jpg"))) {
+  cpSync(path.join(dist, "portrait.jpg"), path.join(root, "portrait.jpg"));
+}
 writeFileSync(path.join(root, ".nojekyll"), "");
 
 console.log("Published GitHub Pages files:");
