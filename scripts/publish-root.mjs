@@ -19,12 +19,8 @@ for (const dir of ["assets", "landing-pages"]) {
 
 cpSync(builtHtml, path.join(root, "index.html"));
 cpSync(builtHtml, path.join(root, "404.html"));
-if (existsSync(path.join(dist, "assets"))) {
-  cpSync(path.join(dist, "assets"), path.join(root, "assets"), { recursive: true });
-}
-if (existsSync(path.join(dist, "landing-pages"))) {
-  cpSync(path.join(dist, "landing-pages"), path.join(root, "landing-pages"), { recursive: true });
-}
+cpSync(path.join(dist, "assets"), path.join(root, "assets"), { recursive: true });
+cpSync(path.join(dist, "landing-pages"), path.join(root, "landing-pages"), { recursive: true });
 writeFileSync(path.join(root, ".nojekyll"), "");
 
 console.log("Published GitHub Pages files:");
