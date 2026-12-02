@@ -1,4 +1,4 @@
-import { LIFE, ROLES, SKILLS, STEPS, type WorkDef } from "./content";
+import { LIFE, ROLE, ROLES, SKILLS, STEPS, type WorkDef } from "./content";
 
 export const HEAD = '"Inter Tight", Inter, "Helvetica Neue", Arial, sans-serif';
 export const BODY = 'Inter, "Helvetica Neue", Arial, sans-serif';
@@ -265,17 +265,16 @@ function paintProfile(g: CanvasRenderingContext2D, portrait: HTMLImageElement | 
   g.restore();
 
   g.fillStyle = INK;
-  g.font = `600 78px ${HEAD}`;
-  track(g, "0.4px");
-  g.fillText("Hi, I'm Ankit.", m, 1288);
+  g.font = `600 72px ${HEAD}`;
+  track(g, "-0.4px");
+  g.fillText("Hi, I'm Ankit.", m, 1240);
 
   g.fillStyle = MUTE;
-  g.font = `500 34px ${BODY}`;
+  g.font = `500 40px ${BODY}`;
   track(g, "-0.2px");
-  g.textAlign = "right";
-  g.fillText("Sr. Technology Specialist", ABOUT_W - m, 1360);
-  g.fillText("Pune, India", ABOUT_W - m, 1412);
-  g.textAlign = "left";
+  const y = wrap(g, ROLE, m, 1320, ABOUT_W - m * 2, 52);
+  g.font = `500 34px ${BODY}`;
+  g.fillText("Pune, India", m, y + 8);
 }
 
 function paintBio(g: CanvasRenderingContext2D) {
@@ -297,7 +296,7 @@ function paintBio(g: CanvasRenderingContext2D) {
   track(g, "-0.15px");
   y = wrap(
     g,
-    "Ankit Sharma is a Sr. Technology Specialist at Amdocs in Pune. For more than a decade he has practiced open-source compliance — Protex, Hub, Code Centre, and FOSSology — turning license risk into something a release can ship.",
+    `Ankit Sharma is a ${ROLE} at Amdocs in Pune. For more than a decade he has practiced open-source compliance — Protex, Hub, Code Centre, and FOSSology — turning license risk into something a release can ship.`,
     m,
     y + 36,
     ABOUT_W - m * 2,
@@ -415,8 +414,10 @@ function paintExperience(g: CanvasRenderingContext2D) {
 
     const tx = m + icon + 36;
     g.fillStyle = INK;
+    const titleMax = ABOUT_W - m - tx;
     g.font = `600 42px ${HEAD}`;
     track(g, "-0.4px");
+    if (g.measureText(role.title).width > titleMax) g.font = `600 32px ${HEAD}`;
     g.fillText(role.title, tx, y + 52);
     g.fillStyle = MUTE;
     g.font = `500 28px ${BODY}`;

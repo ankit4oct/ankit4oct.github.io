@@ -7,6 +7,7 @@ import {
   LIFE,
   NEEDS,
   PAGES,
+  ROLE,
   ROLES,
   STEPS,
   TIMES,
@@ -30,8 +31,8 @@ const CURSOR = (
 export function Gallery() {
   const initial = parseHash(window.location.hash);
   const reduce = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [page, setPage] = useState<Page>(initial?.page ?? "works");
-  const [focus, setFocus] = useState(() => firstFocus(initial?.page ?? "works"));
+  const [page, setPage] = useState<Page>(initial?.page ?? "about");
+  const [focus, setFocus] = useState(() => firstFocus(initial?.page ?? "about"));
   const [entered, setEntered] = useState(Boolean(initial) || reduce.current);
   const [introOn, setIntroOn] = useState(!initial && !reduce.current);
   const [introOut, setIntroOut] = useState(false);
@@ -185,7 +186,7 @@ export function Gallery() {
           dismissNote();
           return;
         }
-        if (view.current.page === "practice" || view.current.page === "contact") api.current.go("works");
+        if (view.current.page === "practice" || view.current.page === "contact") api.current.go("about");
         else setFocus(firstFocus(view.current.page));
         return;
       }
@@ -202,7 +203,7 @@ export function Gallery() {
   }, []);
 
   useEffect(() => {
-    if (!entered || page !== "works" || failed) return;
+    if (!entered || page !== "about" || failed) return;
     if (sessionStorage.getItem("ankit-gallery-note") === "1") return;
     const timer = window.setTimeout(() => setNote(true), 650);
     return () => window.clearTimeout(timer);
@@ -242,7 +243,7 @@ export function Gallery() {
     sessionStorage.setItem("ankit-gallery-note", "1");
   }
 
-  const title = PAGES.find((item) => item.id === page)?.title ?? "Works";
+  const title = PAGES.find((item) => item.id === page)?.title ?? "About";
   const study = CASES.find((item) => item.id === caseId) ?? CASES[0];
 
   return (
@@ -255,7 +256,7 @@ export function Gallery() {
       <div ref={labelsRef} className="labels" />
       <div className={veil ? "veil on" : "veil"} aria-hidden="true" />
 
-      <button className="brand" type="button" onClick={() => go("works", firstFocus("works"))}>
+      <button className="brand" type="button" onClick={() => go("about", firstFocus("about"))}>
         Ankit Sharma <span>/ {title}</span>
       </button>
       <a className={entered && (page === "about" || page === "contact") ? "mail on" : "mail"} href={`mailto:${EMAIL}`}>
@@ -292,7 +293,7 @@ export function Gallery() {
             )}
             <p><b>Open</b> under a frame reads that piece of the practice.</p>
             <div className="sign">
-              <div>Ankit Sharma<span>Sr. Technology Specialist</span></div>
+              <div>Ankit Sharma<span>{ROLE}</span></div>
               <span className="mark" aria-hidden="true">A</span>
             </div>
           </div>
@@ -353,7 +354,7 @@ function Intro({ onEnter, leaving }: { onEnter: () => void; leaving: boolean }) 
     if (reduceMotion) {
       setBox({ w: width, h: height, show: true });
       setName("Ankit Sharma");
-      setRole("Sr. Technology Specialist");
+      setRole(ROLE);
       setCaret("none");
       setAnkit({ x: window.innerWidth * 0.62, y: window.innerHeight * 0.58 });
       return undefined;
@@ -376,7 +377,7 @@ function Intro({ onEnter, leaving }: { onEnter: () => void; leaving: boolean }) 
       setCaret("name");
       typeText("Ankit Sharma", 38, setName, timers.current, () => {
         setCaret("role");
-        typeText("Sr. Technology Specialist", 26, setRole, timers.current, () => {
+        typeText(ROLE, 26, setRole, timers.current, () => {
           setCaret("none");
           setClicking(true);
           setAnkit({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
@@ -649,11 +650,11 @@ function Fallback() {
     <main className="fallback">
       <img className="hero-img" src="/portrait.jpg" alt="Illustrated portrait of Ankit Sharma" />
       <h1>Ankit Sharma</h1>
-      <p className="role">Sr. Technology Specialist · OSS compliance · Pune</p>
+      <p className="role">{ROLE} · OSS compliance · Pune</p>
       <p>This browser could not start the 3D gallery. The same work is here as a page.</p>
       <section>
         <h2>About</h2>
-        <p>Ankit Sharma is a Sr. Technology Specialist at Amdocs, based in Pune. For more than a decade he has practiced open-source compliance — Black Duck Protex, Black Duck Hub, Code Centre, and FOSSology — turning license risk into something a release can ship.</p>
+        <p>Ankit Sharma is a {ROLE} at Amdocs, based in Pune. For more than a decade he has practiced open-source compliance — Black Duck Protex, Black Duck Hub, Code Centre, and FOSSology — turning license risk into something a release can ship.</p>
         <p>“The best compliance review is the one developers don’t dread.”</p>
       </section>
       <section>
@@ -699,7 +700,7 @@ function Fallback() {
 function ScreenText() {
   return (
     <div className="sr">
-      <h1>Ankit Sharma, Sr. Technology Specialist</h1>
+      <h1>Ankit Sharma, {ROLE}</h1>
       <p>Open-source compliance, Python, and AI-assisted review. Pune, India. {EMAIL}.</p>
       {WORKS.map((work) => <p key={work.name}>{work.name}. {work.body}</p>)}
       {CASES.map((item) => <p key={item.id}>{item.title}. {item.intro}</p>)}
