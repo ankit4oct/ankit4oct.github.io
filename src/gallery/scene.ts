@@ -444,7 +444,7 @@ export function createGallery(
     };
   }
 
-  function projectBetweenSlides() {
+  function restCue() {
     const works = frames.filter((frame) => frame.group === "work");
     if (works.length < 2) return null;
     const y = works[0].anchor.y;
@@ -460,7 +460,56 @@ export function createGallery(
     const right = projectPoint(1.35, y, z);
     camera.rotation.set(pitch, yaw, 0);
     camera.updateMatrixWorld();
-    return { mid, width: Math.hypot(right.x - left.x, right.y - left.y) };
+    const width = Math.hypot(right.x - left.x, right.y - left.y);
+    if (mid.z > 1 || width < 88 || width > 460) return null;
+    return { x: mid.x, y: mid.y, halfW: width / 2, halfH: 30 };
+  }
+
+  function pointInPoly(x: number, y: number, pts: { x: number; y: number }[]) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x;
+      const yi = pts[i].y;
+      const xj = pts[j].x;
+      const yj = pts[j].y;
+      const crosses = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-6) + xi;
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
+  function slideCoversCue(cue: { x: number; y: number; halfW: number; halfH: number }, frame: Frame) {
+    if (!facing(frame)) return false;
+    const pts = project(frame);
+    if (pts.some((p) => p.z > 1)) return false;
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    const spanX = Math.max(...xs) - Math.min(...xs);
+    const spanY = Math.max(...ys) - Math.min(...ys);
+    if (spanX < 36 && spanY < 36) return false;
+    if (spanX > canvas.clientWidth * 1.35 || spanY > canvas.clientHeight * 1.35) return false;
+    const halfW = cue.halfW + 48;
+    const halfH = cue.halfH + 18;
+    const samples = [-1, -0.5, 0, 0.5, 1].flatMap((px) =>
+      [-1, 0, 1].map((py) => ({ x: cue.x + px * halfW, y: cue.y + py * halfH })),
+    );
+    if (samples.some((sample) => pointInPoly(sample.x, sample.y, pts))) return true;
+    return pts.some((p) => Math.abs(p.x - cue.x) <= halfW && Math.abs(p.y - cue.y) <= halfH);
+  }
+
+  function lookCoversSlides(yaw: number, pitch: number) {
+    const cue = restCue();
+    if (!cue) return false;
+    const shot = pose("works", -1, true);
+    const a = angles(shot.pos, shot.look);
+    const savedPitch = camera.rotation.x;
+    const savedYaw = camera.rotation.y;
+    camera.rotation.set(a.pitch + pitch, a.yaw + yaw, 0);
+    camera.updateMatrixWorld();
+    const hit = frames.some((frame) => frame.group === "work" && slideCoversCue(cue, frame));
+    camera.rotation.set(savedPitch, savedYaw, 0);
+    camera.updateMatrixWorld();
+    return hit;
   }
 
   function updateWay() {
@@ -469,37 +518,14 @@ export function createGallery(
       view.current.page === "works" &&
       view.current.focus < 0 &&
       !isRowLayout();
-    const placed = show ? projectBetweenSlides() : null;
-    if (!placed || placed.mid.z > 1 || placed.width < 88 || placed.width > 460) {
+    const cue = show ? restCue() : null;
+    if (!cue) {
       way.hidden = true;
       return;
     }
-    const width = Math.round(placed.width);
-    const shiftX = -look.yaw / LOOK_YAW_GAIN;
-    const shiftY = -look.pitch / LOOK_PITCH_GAIN;
-    const halfW = width / 2;
-    const halfH = 28;
-    const maxX = canvas.clientWidth - halfW - 16;
-    const maxY = canvas.clientHeight - halfH - 88;
-    const x = Math.min(maxX, Math.max(halfW + 16, placed.mid.x + shiftX));
-    const y = Math.min(maxY, Math.max(halfH + 16, placed.mid.y + shiftY));
     way.hidden = false;
-    way.style.width = `${width}px`;
-    way.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    const arrow = way.querySelector(".way-arrow") as SVGElement | null;
-    if (!arrow) return;
-    const dragged = Math.abs(look.yaw) > 0.02 || Math.abs(look.pitch) > 0.02;
-    if (!dragged) {
-      arrow.style.animation = "";
-      arrow.style.left = "";
-      arrow.style.transform = "";
-      return;
-    }
-    const span = Math.max(0, width - 36);
-    const along = (-look.yaw / WORKS_YAW_LIMIT + 1) / 2;
-    arrow.style.animation = "none";
-    arrow.style.left = `${8 + Math.min(1, Math.max(0, along)) * span}px`;
-    arrow.style.transform = look.yaw >= 0 ? "scaleX(-1)" : "scaleX(1)";
+    way.style.width = `${Math.round(cue.halfW * 2)}px`;
+    way.style.transform = `translate(${cue.x}px, ${cue.y}px) translate(-50%, -50%)`;
   }
 
   function paintPoly(poly: SVGPolygonElement | null, frame: Frame | null) {
@@ -555,11 +581,31 @@ export function createGallery(
     if (moved < 6) return;
     if (isRowLayout()) return;
     const overview = view.current.page === "works" && view.current.focus < 0;
+    const prevYaw = look.yaw;
+    const prevPitch = look.pitch;
     look.yaw -= dx * (overview ? LOOK_YAW_GAIN : 0.0024);
     look.pitch -= dy * LOOK_PITCH_GAIN;
     const yawLimit = overview ? WORKS_YAW_LIMIT : 0.55;
     look.yaw = Math.max(-yawLimit, Math.min(yawLimit, look.yaw));
     look.pitch = Math.max(-0.35, Math.min(0.35, look.pitch));
+    if (overview && lookCoversSlides(look.yaw, look.pitch)) {
+      let loYaw = prevYaw;
+      let hiYaw = look.yaw;
+      for (let i = 0; i < 10; i++) {
+        const mid = (loYaw + hiYaw) / 2;
+        if (lookCoversSlides(mid, prevPitch)) hiYaw = mid;
+        else loYaw = mid;
+      }
+      let loPitch = prevPitch;
+      let hiPitch = look.pitch;
+      for (let i = 0; i < 10; i++) {
+        const mid = (loPitch + hiPitch) / 2;
+        if (lookCoversSlides(loYaw, mid)) hiPitch = mid;
+        else loPitch = mid;
+      }
+      look.yaw = loYaw;
+      look.pitch = loPitch;
+    }
   }
 
   function onPointerUp(event: PointerEvent) {
