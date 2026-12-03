@@ -37,7 +37,7 @@ export function Gallery() {
   const [introOn, setIntroOn] = useState(!initial && !reduce.current);
   const [introOut, setIntroOut] = useState(false);
   const [veil, setVeil] = useState(false);
-  const [note, setNote] = useState(false);
+  const [note, setNote] = useState(() => initial?.page === "works");
   const [failed, setFailed] = useState(false);
   const [caseId, setCaseId] = useState(initial?.caseId ?? CASES[0].id);
   const [row, setRow] = useState(isRowLayout);
@@ -86,7 +86,7 @@ export function Gallery() {
 
   function go(next: Page, nextFocus?: number) {
     window.clearTimeout(veilTimer.current);
-    setNote(false);
+    setNote(next === "works");
     const focusTo = nextFocus ?? firstFocus(next);
     const apply = () => {
       setPage(next);
@@ -166,6 +166,7 @@ export function Gallery() {
       setPage(next.page);
       setEntered(true);
       setIntroOn(false);
+      setNote(next.page === "works");
       if (next.caseId) setCaseId(next.caseId);
       setFocus(firstFocus(next.page));
     };
@@ -273,6 +274,17 @@ export function Gallery() {
         </svg>
         <span className="sr">Email Ankit Sharma</span>
       </a>
+      {entered && page === "works" && !failed ? (
+        <button
+          className={note ? "works-help on" : "works-help"}
+          type="button"
+          aria-pressed={note}
+          aria-label="How this works"
+          onClick={() => setNote((value) => !value)}
+        >
+          ?
+        </button>
+      ) : null}
 
       <p className="sr" aria-live="polite">{live}</p>
       <ScreenText />
@@ -285,7 +297,7 @@ export function Gallery() {
       }} />
       <Contact open={entered && page === "contact" && !failed} />
 
-      <aside className={note ? "note on" : "note"} aria-label="How this works">
+      <aside className={note && page === "works" ? "note on" : "note"} aria-label="How this works">
         <span className="env-back" aria-hidden="true" />
         <div className="slot">
           <div className="letter">
@@ -324,7 +336,6 @@ export function Gallery() {
             </button>
           ))}
           <span className="sep" aria-hidden="true" />
-          <button className="help" type="button" aria-label="How this works" onClick={() => setNote((value) => !value)}>?</button>
           <button
             className="help theme"
             type="button"

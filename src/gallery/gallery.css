@@ -354,6 +354,35 @@ html[data-theme="dark"] .gallery {
   color: var(--ink);
 }
 
+.gallery .works-help {
+  position: fixed;
+  z-index: 10;
+  right: 12px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.gallery .works-help:hover,
+.gallery .works-help.on {
+  background: var(--hover);
+}
+
+.gallery .works-help.on {
+  border-color: var(--sel);
+  color: var(--sel);
+}
+
 .mail svg {
   width: 15px;
   height: 15px;
