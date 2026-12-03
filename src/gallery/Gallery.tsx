@@ -295,7 +295,7 @@ export function Gallery() {
             ) : (
               <>
                 <p><b>Scroll</b> or use the <b>arrow keys</b> to walk from frame to frame.</p>
-                <p><b>Click</b> a frame to step up to it. <b>Drag</b> to look around, <b>Esc</b> to step back.</p>
+                <p><b>Click</b> a frame to step up to it. <b>Drag</b> left or right to look along both walls, <b>Esc</b> to step back.</p>
               </>
             )}
             <p><b>Open</b> under a frame reads that piece of the practice.</p>

@@ -162,6 +162,102 @@ html[data-theme="dark"] .gallery {
   color: var(--sel);
 }
 
+.way {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.way-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.45);
+  color: var(--sel);
+}
+
+.way-track {
+  position: relative;
+  width: 100%;
+  height: 18px;
+}
+
+.way-track::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 1.5px;
+  background: var(--sel);
+  opacity: 0.45;
+}
+
+.way-head,
+.way-arrow {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.way-head-l {
+  left: 0;
+}
+
+.way-head-r {
+  right: 0;
+}
+
+.way-arrow {
+  left: 2px;
+  animation: way-sweep 2.8s ease-in-out infinite;
+}
+
+.way-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@keyframes way-sweep {
+  0% {
+    left: calc(100% - 16px);
+    transform: scaleX(-1);
+  }
+  42% {
+    left: 2px;
+    transform: scaleX(-1);
+  }
+  50% {
+    left: 2px;
+    transform: scaleX(1);
+  }
+  92% {
+    left: calc(100% - 16px);
+    transform: scaleX(1);
+  }
+  100% {
+    left: calc(100% - 16px);
+    transform: scaleX(-1);
+  }
+}
+
 .go {
   transform-origin: 0 0;
   text-decoration: none;
@@ -1333,8 +1429,13 @@ body.fine .gallery textarea {
   .letter,
   .note.on .letter,
   .seg-thumb,
-  .cur svg {
+  .cur svg,
+  .way-arrow {
     transition: none;
     animation: none;
+  }
+
+  .way-arrow {
+    display: none;
   }
 }
