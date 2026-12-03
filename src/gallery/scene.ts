@@ -29,7 +29,8 @@ type Frame = {
 };
 
 const EYE = 1.62;
-const HALL_HALF = 7.6;
+const HALL_HALF = 5.2;
+const WALL_YAW = 1.4;
 const GAP = 0.9;
 const WORK_H = 2.5;
 
@@ -191,14 +192,14 @@ export function createGallery(
     for (let i = 0; i < half; i++) {
       const frame = works[i];
       z -= frame.w / 2;
-      place(frame, { x: -HALL_HALF, y: 1.55, z, rot: Math.PI / 2 });
+      place(frame, { x: -HALL_HALF, y: 1.55, z, rot: WALL_YAW });
       z -= frame.w / 2 + GAP;
     }
     z = -3.2;
     for (let i = works.length - 1; i >= half; i--) {
       const frame = works[i];
       z -= frame.w / 2;
-      place(frame, { x: HALL_HALF, y: 1.55, z, rot: -Math.PI / 2 });
+      place(frame, { x: HALL_HALF, y: 1.55, z, rot: -WALL_YAW });
       z -= frame.w / 2 + GAP;
     }
 
@@ -256,12 +257,12 @@ export function createGallery(
     if (page === "works" && works.length) {
       if (!row && focus < 0) {
         const far = works.reduce((min, frame) => Math.min(min, frame.anchor.z), 0);
-        return { pos: [0, EYE, 4.2] as const, look: [0, 1.7, far] as const };
+        return { pos: [0, EYE, 4.6] as const, look: [0, 1.7, far] as const };
       }
       const frame = works[Math.max(0, Math.min(works.length - 1, focus))] ?? works[0];
       const nx = Math.sin(frame.anchor.rot);
       const nz = Math.cos(frame.anchor.rot);
-      const maxd = row || frame.anchor.rot === 0 ? 16 : HALL_HALF - 1.35;
+      const maxd = row || frame.anchor.rot === 0 ? 16 : 4.4;
       const d = fit(frame.w, frame.h, maxd, frame.group === "work" && frame.anchor.rot === 0 ? 1.35 : 1.55);
       return {
         pos: [frame.anchor.x + nx * d, EYE, frame.anchor.z + nz * d] as const,
