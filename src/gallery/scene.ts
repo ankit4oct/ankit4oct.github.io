@@ -30,8 +30,8 @@ type Frame = {
 
 const EYE = 1.62;
 const HALL_HALF = 5.2;
-const WALL_YAW = 1.4;
 const GAP = 0.9;
+const WORK_GAP = 1.8;
 const WORK_H = 2.5;
 
 export type GalleryHandle = {
@@ -192,15 +192,15 @@ export function createGallery(
     for (let i = 0; i < half; i++) {
       const frame = works[i];
       z -= frame.w / 2;
-      place(frame, { x: -HALL_HALF, y: 1.55, z, rot: WALL_YAW });
-      z -= frame.w / 2 + GAP;
+      place(frame, { x: -HALL_HALF, y: 1.55, z, rot: Math.PI / 2 });
+      z -= frame.w / 2 + WORK_GAP;
     }
     z = -3.2;
     for (let i = works.length - 1; i >= half; i--) {
       const frame = works[i];
       z -= frame.w / 2;
-      place(frame, { x: HALL_HALF, y: 1.55, z, rot: -WALL_YAW });
-      z -= frame.w / 2 + GAP;
+      place(frame, { x: HALL_HALF, y: 1.55, z, rot: -Math.PI / 2 });
+      z -= frame.w / 2 + WORK_GAP;
     }
 
     const pitch = 3.55;
