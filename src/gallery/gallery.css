@@ -174,87 +174,72 @@ html[data-theme="dark"] .gallery {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 12px 8px;
+  gap: 4px;
+  width: 78px;
+  padding: 7px 6px 6px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.45);
   color: var(--sel);
 }
 
-.way-track {
+.way-dial {
   position: relative;
-  width: 100%;
-  height: 18px;
+  width: 36px;
+  height: 36px;
 }
 
-.way-track::before {
-  content: "";
+.way-rose {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.way-rose circle:first-child {
+  opacity: 0.35;
+}
+
+.way-rose circle:last-child {
+  fill: currentColor;
+}
+
+.way-rose path {
+  fill: currentColor;
+  opacity: 0.72;
+}
+
+.way-arm {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 50%;
-  height: 1.5px;
-  background: var(--sel);
-  opacity: 0.45;
+  inset: 0;
+  animation: way-orbit 3.4s linear infinite;
 }
 
-.way-head,
-.way-arrow {
+.way-arm svg {
   position: absolute;
-  top: 0;
-  width: 14px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  left: 50%;
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
 }
 
-.way-head-l {
-  left: 0;
-}
-
-.way-head-r {
-  right: 0;
-}
-
-.way-arrow {
-  left: 2px;
-  animation: way-sweep 2.8s ease-in-out infinite;
+.way-arm path {
+  fill: currentColor;
 }
 
 .way-label {
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
 }
 
-@keyframes way-sweep {
-  0% {
-    left: calc(100% - 16px);
-    transform: scaleX(-1);
-  }
-  42% {
-    left: 2px;
-    transform: scaleX(-1);
-  }
-  50% {
-    left: 2px;
-    transform: scaleX(1);
-  }
-  92% {
-    left: calc(100% - 16px);
-    transform: scaleX(1);
-  }
-  100% {
-    left: calc(100% - 16px);
-    transform: scaleX(-1);
+@keyframes way-orbit {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -1459,12 +1444,8 @@ body.fine .gallery textarea {
   .note.on .letter,
   .seg-thumb,
   .cur svg,
-  .way-arrow {
+  .way-arm {
     transition: none;
     animation: none;
-  }
-
-  .way-arrow {
-    display: none;
   }
 }

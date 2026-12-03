@@ -106,7 +106,7 @@ export function createGallery(
   way.hidden = true;
   way.setAttribute("aria-hidden", "true");
   way.innerHTML =
-    '<div class="way-chip"><div class="way-track"><svg class="way-head way-head-l" viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1.2 L2.2 5 L7 8.8"/></svg><svg class="way-head way-head-r" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.2 L7.8 5 L3 8.8"/></svg><svg class="way-arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1.2 L7.8 5 L2.2 8.8"/></svg></div><span class="way-label">Drag to look</span></div>';
+    '<div class="way-chip"><div class="way-dial"><svg class="way-rose" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="10.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="18" cy="18" r="1.6"/><path d="M18 2.4 21.2 7.6h-6.4Z"/><path d="M18 33.6 14.8 28.4h6.4Z"/><path d="M2.4 18 7.6 14.8v6.4Z"/><path d="M33.6 18 28.4 21.2v-6.4Z"/></svg><span class="way-arm"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .4 8.8 6.6H1.2Z"/></svg></span></div><span class="way-label">Drag to look</span></div>';
   labels.appendChild(way);
 
   function ensureNames(n: number) {
@@ -462,7 +462,7 @@ export function createGallery(
     camera.updateMatrixWorld();
     const width = Math.hypot(right.x - left.x, right.y - left.y);
     if (mid.z > 1 || width < 88 || width > 460) return null;
-    return { x: mid.x, y: mid.y, halfW: width / 2, halfH: 30 };
+    return { x: mid.x, y: mid.y, halfW: 40, halfH: 34 };
   }
 
   function pointInPoly(x: number, y: number, pts: { x: number; y: number }[]) {
@@ -488,8 +488,8 @@ export function createGallery(
     const spanY = Math.max(...ys) - Math.min(...ys);
     if (spanX < 36 && spanY < 36) return false;
     if (spanX > canvas.clientWidth * 1.35 || spanY > canvas.clientHeight * 1.35) return false;
-    const halfW = cue.halfW + 48;
-    const halfH = cue.halfH + 18;
+    const halfW = cue.halfW + 18;
+    const halfH = cue.halfH + 14;
     const samples = [-1, -0.5, 0, 0.5, 1].flatMap((px) =>
       [-1, 0, 1].map((py) => ({ x: cue.x + px * halfW, y: cue.y + py * halfH })),
     );
@@ -524,7 +524,6 @@ export function createGallery(
       return;
     }
     way.hidden = false;
-    way.style.width = `${Math.round(cue.halfW * 2)}px`;
     way.style.transform = `translate(${cue.x}px, ${cue.y}px) translate(-50%, -50%)`;
   }
 
