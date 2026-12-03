@@ -97,8 +97,10 @@ export function createGallery(
   labels.appendChild(openBtn);
 
   const nameEls: HTMLButtonElement[] = [];
-  let wayDismissed = false;
   const wayPoint = new THREE.Vector3();
+  const LOOK_YAW_GAIN = 0.0032;
+  const LOOK_PITCH_GAIN = 0.0018;
+  const WORKS_YAW_LIMIT = 0.92;
   const way = document.createElement("div");
   way.className = "way";
   way.hidden = true;
@@ -297,9 +299,6 @@ export function createGallery(
     const key = `${view.current.page}|${view.current.focus}|${view.current.entered}|${isRowLayout() ? 1 : 0}`;
     const pageChanged = prevKey !== "" && prevKey.split("|")[0] !== key.split("|")[0];
     if (key !== prevKey) {
-      const prevPage = prevKey.split("|")[0];
-      const nextPage = key.split("|")[0];
-      if (nextPage === "works" && prevPage !== "works") wayDismissed = false;
       look = { yaw: 0, pitch: 0 };
       prevKey = key;
     }
@@ -445,33 +444,62 @@ export function createGallery(
     };
   }
 
-  function updateWay() {
+  function projectBetweenSlides() {
     const works = frames.filter((frame) => frame.group === "work");
+    if (works.length < 2) return null;
+    const y = works[0].anchor.y;
+    const z = (works[0].anchor.z + works[1].anchor.z) / 2;
+    const pitch = camera.rotation.x;
+    const yaw = camera.rotation.y;
+    const shot = pose("works", -1, true);
+    const a = angles(shot.pos, shot.look);
+    camera.rotation.set(a.pitch, a.yaw, 0);
+    camera.updateMatrixWorld();
+    const mid = projectPoint(0, y, z);
+    const left = projectPoint(-1.35, y, z);
+    const right = projectPoint(1.35, y, z);
+    camera.rotation.set(pitch, yaw, 0);
+    camera.updateMatrixWorld();
+    return { mid, width: Math.hypot(right.x - left.x, right.y - left.y) };
+  }
+
+  function updateWay() {
     const show =
       view.current.entered &&
       view.current.page === "works" &&
       view.current.focus < 0 &&
-      !isRowLayout() &&
-      !wayDismissed &&
-      !dragging &&
-      works.length >= 2;
-    if (!show) {
+      !isRowLayout();
+    const placed = show ? projectBetweenSlides() : null;
+    if (!placed || placed.mid.z > 1 || placed.width < 88 || placed.width > 460) {
       way.hidden = true;
       return;
     }
-    const y = works[0].anchor.y;
-    const z = (works[0].anchor.z + works[1].anchor.z) / 2;
-    const mid = projectPoint(0, y, z);
-    const left = projectPoint(-1.35, y, z);
-    const right = projectPoint(1.35, y, z);
-    const width = Math.hypot(right.x - left.x, right.y - left.y);
-    if (mid.z > 1 || width < 88 || width > 460) {
-      way.hidden = true;
-      return;
-    }
+    const width = Math.round(placed.width);
+    const shiftX = -look.yaw / LOOK_YAW_GAIN;
+    const shiftY = -look.pitch / LOOK_PITCH_GAIN;
+    const halfW = width / 2;
+    const halfH = 28;
+    const maxX = canvas.clientWidth - halfW - 16;
+    const maxY = canvas.clientHeight - halfH - 88;
+    const x = Math.min(maxX, Math.max(halfW + 16, placed.mid.x + shiftX));
+    const y = Math.min(maxY, Math.max(halfH + 16, placed.mid.y + shiftY));
     way.hidden = false;
-    way.style.width = `${Math.round(width)}px`;
-    way.style.transform = `translate(${mid.x}px, ${mid.y}px) translate(-50%, -50%)`;
+    way.style.width = `${width}px`;
+    way.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    const arrow = way.querySelector(".way-arrow") as SVGElement | null;
+    if (!arrow) return;
+    const dragged = Math.abs(look.yaw) > 0.02 || Math.abs(look.pitch) > 0.02;
+    if (!dragged) {
+      arrow.style.animation = "";
+      arrow.style.left = "";
+      arrow.style.transform = "";
+      return;
+    }
+    const span = Math.max(0, width - 36);
+    const along = (-look.yaw / WORKS_YAW_LIMIT + 1) / 2;
+    arrow.style.animation = "none";
+    arrow.style.left = `${8 + Math.min(1, Math.max(0, along)) * span}px`;
+    arrow.style.transform = look.yaw >= 0 ? "scaleX(-1)" : "scaleX(1)";
   }
 
   function paintPoly(poly: SVGPolygonElement | null, frame: Frame | null) {
@@ -527,12 +555,11 @@ export function createGallery(
     if (moved < 6) return;
     if (isRowLayout()) return;
     const overview = view.current.page === "works" && view.current.focus < 0;
-    look.yaw -= dx * (overview ? 0.0032 : 0.0024);
-    look.pitch -= dy * 0.0018;
-    const yawLimit = overview ? 0.92 : 0.55;
+    look.yaw -= dx * (overview ? LOOK_YAW_GAIN : 0.0024);
+    look.pitch -= dy * LOOK_PITCH_GAIN;
+    const yawLimit = overview ? WORKS_YAW_LIMIT : 0.55;
     look.yaw = Math.max(-yawLimit, Math.min(yawLimit, look.yaw));
     look.pitch = Math.max(-0.35, Math.min(0.35, look.pitch));
-    if (overview && moved > 28) wayDismissed = true;
   }
 
   function onPointerUp(event: PointerEvent) {
