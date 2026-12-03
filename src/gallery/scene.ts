@@ -97,6 +97,15 @@ export function createGallery(
   labels.appendChild(openBtn);
 
   const nameEls: HTMLButtonElement[] = [];
+  let wayDismissed = false;
+  const wayPoint = new THREE.Vector3();
+  const way = document.createElement("div");
+  way.className = "way";
+  way.hidden = true;
+  way.setAttribute("aria-hidden", "true");
+  way.innerHTML =
+    '<div class="way-chip"><div class="way-track"><svg class="way-head way-head-l" viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1.2 L2.2 5 L7 8.8"/></svg><svg class="way-head way-head-r" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.2 L7.8 5 L3 8.8"/></svg><svg class="way-arrow" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1.2 L7.8 5 L2.2 8.8"/></svg></div><span class="way-label">Drag to look</span></div>';
+  labels.appendChild(way);
 
   function ensureNames(n: number) {
     while (nameEls.length < n) {
@@ -288,6 +297,9 @@ export function createGallery(
     const key = `${view.current.page}|${view.current.focus}|${view.current.entered}|${isRowLayout() ? 1 : 0}`;
     const pageChanged = prevKey !== "" && prevKey.split("|")[0] !== key.split("|")[0];
     if (key !== prevKey) {
+      const prevPage = prevKey.split("|")[0];
+      const nextPage = key.split("|")[0];
+      if (nextPage === "works" && prevPage !== "works") wayDismissed = false;
       look = { yaw: 0, pitch: 0 };
       prevKey = key;
     }
@@ -418,6 +430,48 @@ export function createGallery(
       });
       openBtn.hidden = true;
     }
+    updateWay();
+  }
+
+  function projectPoint(x: number, y: number, z: number) {
+    wayPoint.set(x, y, z);
+    wayPoint.project(camera);
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    return {
+      x: (wayPoint.x * 0.5 + 0.5) * w,
+      y: (-wayPoint.y * 0.5 + 0.5) * h,
+      z: wayPoint.z,
+    };
+  }
+
+  function updateWay() {
+    const works = frames.filter((frame) => frame.group === "work");
+    const show =
+      view.current.entered &&
+      view.current.page === "works" &&
+      view.current.focus < 0 &&
+      !isRowLayout() &&
+      !wayDismissed &&
+      !dragging &&
+      works.length >= 2;
+    if (!show) {
+      way.hidden = true;
+      return;
+    }
+    const y = works[0].anchor.y;
+    const z = (works[0].anchor.z + works[1].anchor.z) / 2;
+    const mid = projectPoint(0, y, z);
+    const left = projectPoint(-1.35, y, z);
+    const right = projectPoint(1.35, y, z);
+    const width = Math.hypot(right.x - left.x, right.y - left.y);
+    if (mid.z > 1 || width < 88 || width > 460) {
+      way.hidden = true;
+      return;
+    }
+    way.hidden = false;
+    way.style.width = `${Math.round(width)}px`;
+    way.style.transform = `translate(${mid.x}px, ${mid.y}px) translate(-50%, -50%)`;
   }
 
   function paintPoly(poly: SVGPolygonElement | null, frame: Frame | null) {
@@ -472,10 +526,13 @@ export function createGallery(
     swipe += dx;
     if (moved < 6) return;
     if (isRowLayout()) return;
-    look.yaw -= dx * 0.0024;
+    const overview = view.current.page === "works" && view.current.focus < 0;
+    look.yaw -= dx * (overview ? 0.0032 : 0.0024);
     look.pitch -= dy * 0.0018;
-    look.yaw = Math.max(-0.55, Math.min(0.55, look.yaw));
+    const yawLimit = overview ? 0.92 : 0.55;
+    look.yaw = Math.max(-yawLimit, Math.min(yawLimit, look.yaw));
     look.pitch = Math.max(-0.35, Math.min(0.35, look.pitch));
+    if (overview && moved > 28) wayDismissed = true;
   }
 
   function onPointerUp(event: PointerEvent) {
@@ -574,6 +631,7 @@ export function createGallery(
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", onResize);
       themeObserver.disconnect();
+      way.remove();
       for (const frame of frames) {
         frame.texture.dispose();
         frame.mesh.geometry.dispose();
