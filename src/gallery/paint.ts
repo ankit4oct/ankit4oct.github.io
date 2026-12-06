@@ -245,7 +245,7 @@ function paintProfile(g: CanvasRenderingContext2D, portrait: HTMLImageElement | 
   g.clip();
   g.fillStyle = CREAM;
   g.fillRect(m, m, iw, ih);
-  if (portrait) cover(g, portrait, m, m, iw, ih, 0.42);
+  if (portrait) cover(g, portrait, m, m, iw, ih, 0.08);
   g.restore();
 
   g.fillStyle = INK;
